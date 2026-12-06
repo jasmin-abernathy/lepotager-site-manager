@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonArray
@@ -123,12 +124,35 @@ internal fun RecordsModuleScreen(
 
     val allowCreate = module.writable && optionBoolean(module, "allow_create")
     val allowUpdate = module.writable && optionBoolean(module, "allow_update")
+    val webAdmin = webAdministrationUrl(state.site?.manifest?.apiBaseUrl.orEmpty(),
+        (module.options["web_admin_path"] as? JsonPrimitive)?.contentOrNull)
+    val browser = LocalUriHandler.current
+    var browserUnavailable by remember(webAdmin) { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { Spacer(Modifier.height(6.dp)) }
+        if (webAdmin != null) {
+            item {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    OutlinedButton(onClick = {
+                        browserUnavailable = try {
+                            browser.openUri(webAdmin)
+                            false
+                        } catch (_: IllegalArgumentException) {
+                            true
+                        }
+                    }, modifier = Modifier.fillMaxWidth(), enabled = !state.loading) {
+                        Text("Ouvrir l’éditeur complet du site")
+                    }
+                    if (browserUnavailable) {
+                        Text("Aucun navigateur disponible.", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
         if (allowCreate && module.fields.isNotEmpty()) {
             item {
                 Button(

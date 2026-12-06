@@ -6,6 +6,14 @@ Le nom public de l'application est **Mon Manager Web**. L'identité du site conn
 
 **Dendrila CMS** est le noyau serveur réutilisable que l’application peut piloter. Mon Manager Web reste le client de gestion ; les identifiants du protocole MMW v1 restent inchangés pendant cette migration de marque.
 
+## Télécharger l’application Android
+
+[Mon Manager Web 0.1.5 bêta — APK](https://github.com/jasmin-abernathy/lepotager-site-manager/releases/download/v0.1.5-beta.1/mon-manager-web-0.1.5-beta.apk)
+
+Android 8.0 ou supérieur. L’empreinte est fournie avec le téléchargement. [SHA-256](https://github.com/jasmin-abernathy/lepotager-site-manager/releases/download/v0.1.5-beta.1/SHA256SUMS.txt)
+
+Sur un site Dendrila compatible, le bouton **Ouvrir l’éditeur complet du site**, dans **Pages du site**, ouvre dans le navigateur les brouillons, les paragraphes et les photos du back-office. Le site peut demander sa connexion web habituelle.
+
 ## Principe
 
 1. L'utilisateur saisit l'adresse de son site ou utilise un QR/deep-link d'association.
@@ -177,7 +185,7 @@ Le protocole sépare :
 
 Le dépôt contient son propre workflow Android. Les builds lourds restent volontaires : lancement manuel, tag `v*` / `apk-*`, ou pull request modifiant le code Android ou la configuration de build. Les pushes ordinaires sur `main` ne génèrent pas d'APK.
 
-La CI valide le Gradle Wrapper, prépare le SDK Android nécessaire, puis exécute `testDebugUnitTest`, `assembleDebug` et `lintDebug`. Un APK debug est conservé comme artefact pendant 7 jours lorsque le build est déclenché et réussit.
+La CI valide le Gradle Wrapper, prépare le SDK Android nécessaire, puis exécute `testDebugUnitTest`, `assembleDebug` et `lintDebug`. Un APK debug est conservé comme artefact pendant 7 jours. Le workflow de publication relance les vérifications avant de déposer une nouvelle bêta et son empreinte dans les GitHub Releases.
 
 Le Gradle Wrapper officiel est commité dans le dépôt et validé avant chaque build.
 

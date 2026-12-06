@@ -4,16 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - "app/**"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
-      - "gradle/**"
       - ".github/workflows/publish-beta-apk.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+env:
+  BETA_TAG: v0.1.5-beta.1
+  BETA_APK: mon-manager-web-0.1.5-beta.apk
 
 concurrency:
   group: mmw-beta-release
@@ -21,6 +20,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -58,31 +58,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/mon-manager-web-0.1.4-beta.apk
-          (cd dist && sha256sum mon-manager-web-0.1.4-beta.apk > SHA256SUMS.txt)
-          test -s dist/mon-manager-web-0.1.4-beta.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/$BETA_APK"
+          (cd dist && sha256sum "$BETA_APK" > SHA256SUMS.txt)
+          test -s "dist/$BETA_APK"
       - name: Publish tested APK as GitHub pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          tag="v0.1.4-beta.1"
           cat > /tmp/mmw-notes.md <<'NOTES'
-          ## Mon Manager Web 0.1.4 — version de test Android
+          ## Mon Manager Web 0.1.5 — version de test Android
 
           APK de test signé avec la clé debug de cette compilation GitHub Actions : il n'est pas signé comme une édition de production et peut nécessiter une réinstallation lors d'une future mise à jour.
 
-          Nouveauté : édition générique des pages Dendrila CMS avec contrôle de version, sauvegarde en brouillon et publication explicite selon les droits. Les modules métier historiques restent compatibles. L'affichage des photographies par album et l'association par code sont conservés.
+          Dans Pages du site, le bouton « Ouvrir l’éditeur complet du site » donne accès au nouveau back-office Dendrila sur les sites compatibles. Les paragraphes et photos sont modifiés dans le brouillon, avec les droits et la connexion habituels du site.
 
           Ne pas utiliser cette bêta pour des opérations sensibles. Android 8.0 minimum.
 
-          Télécharger le fichier **mon-manager-web-0.1.4-beta.apk**. Son empreinte est dans **SHA256SUMS.txt**.
+          Télécharger **mon-manager-web-0.1.5-beta.apk**. Son empreinte est dans **SHA256SUMS.txt**.
           NOTES
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/mon-manager-web-0.1.4-beta.apk dist/SHA256SUMS.txt --clobber
-          else
-            gh release create "$tag" dist/mon-manager-web-0.1.4-beta.apk dist/SHA256SUMS.txt \
-              --target "$GITHUB_SHA" --title "Mon Manager Web 0.1.4 — bêta Android" \
-              --notes-file /tmp/mmw-notes.md --prerelease
-          fi
+          gh release create "$BETA_TAG" "dist/$BETA_APK" dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "Mon Manager Web 0.1.5 — bêta Android" \
+            --notes-file /tmp/mmw-notes.md --prerelease

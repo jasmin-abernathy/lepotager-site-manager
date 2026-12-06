@@ -316,6 +316,8 @@ Les URLs de médias affichées par le client doivent être HTTPS. Le snapshot ne
 
 Un module `records` peut annoncer `options.require_version: true`. L'application envoie alors `expected_version` (entier positif du snapshot) lors des mutations `update_item` et `item_action`. Si la version manque, l'action est bloquée et une synchronisation est demandée. Un conflit HTTP 409 nécessite un rafraîchissement de la fiche. Cette option reste générique, sans nom de client dans l'APK.
 
+Un module `records` peut annoncer `options.web_admin_path`, un chemin absolu de 150 caractères maximum sur l’origine HTTPS vérifiée du site. Ses segments peuvent contenir des lettres ASCII, chiffres, tirets et tirets bas. Android propose alors un lien vers l’éditeur complet dans le navigateur, où s’applique la session web du site. Le lien ne transmet aucun jeton de l’appareil. Les anciens clients ignorent cette option.
+
 Le module natif `pages` de Dendrila permet de modifier le titre et le premier bloc textuel en conservant les autres blocs. L'édition produit un brouillon ; la publication est une action explicite `item_action` avec `action_id: publish`, soumise aux droits, à la politique éditoriale et à la version attendue.
 
 `POST {api}/v1/changes`
